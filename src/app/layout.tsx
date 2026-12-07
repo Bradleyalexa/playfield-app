@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Space_Grotesk, JetBrains_Mono, Outfit } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { seoConfig } from "../config/seo.config";
-import { generateWebApplicationSchema, generateOrganizationSchema, generateWebsiteSchema } from "../lib/structured-data";
+import { generateRootGraphSchema } from "../lib/structured-data";
 import { StructuredData } from "../components/common/StructuredData";
 import "./globals.css";
 
@@ -24,39 +24,49 @@ const outfit = Outfit({
   weight: ["600", "800", "900"],
 });
 
+const defaultTitle = `${seoConfig.siteName} — ${seoConfig.tagline}`;
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: seoConfig.themeColor,
+};
+
 export const metadata: Metadata = {
   metadataBase: new URL(seoConfig.siteUrl),
   title: {
-    default: `${seoConfig.siteName} — ${seoConfig.tagline}`,
+    default: defaultTitle,
     template: `%s | ${seoConfig.siteName}`,
   },
   description: seoConfig.description,
   applicationName: seoConfig.siteName,
+  category: "sports",
   authors: [{ name: seoConfig.author.name, url: seoConfig.siteUrl }],
   creator: seoConfig.author.name,
   publisher: seoConfig.author.name,
   keywords: [...seoConfig.primaryKeywords],
+  alternates: {
+    canonical: "/",
+  },
+  formatDetection: {
+    email: false,
+    address: false,
+    telephone: false,
+  },
   openGraph: {
-    title: `${seoConfig.siteName} — ${seoConfig.tagline}`,
+    title: defaultTitle,
     description: seoConfig.description,
-    url: seoConfig.siteUrl,
+    url: "/",
     siteName: seoConfig.siteName,
-    locale: "id_ID",
+    locale: seoConfig.locale,
     type: "website",
-    images: [
-      {
-        url: "/playfield_banner.png",
-        width: 920,
-        height: 320,
-        alt: `${seoConfig.siteName} — ${seoConfig.tagline}`,
-      },
-    ],
+    images: [seoConfig.defaultOgImage],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${seoConfig.siteName} — ${seoConfig.tagline}`,
+    title: defaultTitle,
     description: seoConfig.description,
-    images: ["/playfield_banner.png"],
+    images: [seoConfig.defaultOgImage.url],
   },
   robots: {
     index: true,
@@ -72,10 +82,10 @@ export const metadata: Metadata = {
   icons: {
     icon: [
       { url: "/icon.svg", type: "image/svg+xml" },
-      { url: "/Playfield_icon.png", type: "image/png" },
+      { url: seoConfig.iconPath, type: "image/png" },
     ],
     apple: "/apple-icon.png",
-    shortcut: "/Playfield_icon.png",
+    shortcut: seoConfig.iconPath,
   },
 };
 
@@ -86,15 +96,11 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="id"
+      lang={seoConfig.language}
       className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} ${outfit.variable} h-full antialiased`}
     >
-      <head>
-        <StructuredData data={generateWebApplicationSchema()} />
-        <StructuredData data={generateOrganizationSchema()} />
-        <StructuredData data={generateWebsiteSchema()} />
-      </head>
       <body className="min-h-full flex flex-col bg-[#faf8f2] text-[#0a0a0a] font-sans selection:bg-[#ccff00] selection:text-black">
+        <StructuredData data={generateRootGraphSchema()} />
         {children}
         <Analytics />
       </body>

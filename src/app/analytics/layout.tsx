@@ -1,12 +1,7 @@
 import type { Metadata } from "next";
+import { createNoIndexMetadata } from "../../config/seo.config";
 
-export const metadata: Metadata = {
-  title: "Admin Analytics",
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
+export const metadata: Metadata = createNoIndexMetadata("Admin Analytics");
 
 export default function AnalyticsLayout({
   children,

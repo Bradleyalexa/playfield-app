@@ -1,12 +1,7 @@
 import type { Metadata } from "next";
+import { createNoIndexMetadata } from "../../config/seo.config";
 
-export const metadata: Metadata = {
-  title: "Admin Mailbox",
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
+export const metadata: Metadata = createNoIndexMetadata("Admin Mailbox");
 
 export default function MailboxLayout({
   children,

@@ -1,29 +1,21 @@
 import type { MetadataRoute } from "next";
-import { seoConfig } from "../config/seo.config";
+import { seoConfig, toAbsoluteUrl } from "../config/seo.config";
 
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = seoConfig.siteUrl;
-
-  const privateDisallows = [
-    "/api/",
-    "/host/",
-    "/kiosk/",
-    "/live/",
-    "/analytics",
-    "/mailbox",
-  ];
+  const disallow = [...seoConfig.privateRoutePrefixes];
 
   return {
     rules: [
       {
         userAgent: "*",
         allow: "/",
-        disallow: privateDisallows,
+        disallow,
       },
       {
         userAgent: [
           "GPTBot",
           "ChatGPT-User",
+          "OAI-SearchBot",
           "ClaudeBot",
           "anthropic-ai",
           "Claude-Web",
@@ -32,9 +24,10 @@ export default function robots(): MetadataRoute.Robots {
           "Applebot-Extended",
         ],
         allow: "/",
-        disallow: privateDisallows,
+        disallow,
       },
     ],
-    sitemap: `${baseUrl}/sitemap.xml`,
+    sitemap: toAbsoluteUrl("/sitemap.xml"),
+    host: seoConfig.siteUrl,
   };
 }

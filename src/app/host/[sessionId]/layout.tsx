@@ -1,12 +1,7 @@
 import type { Metadata } from "next";
+import { createNoIndexMetadata } from "../../../config/seo.config";
 
-export const metadata: Metadata = {
-  title: "Host Session Dashboard",
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
+export const metadata: Metadata = createNoIndexMetadata("Host Session Dashboard");
 
 export default function HostSessionLayout({
   children,

@@ -1,12 +1,7 @@
 import type { Metadata } from "next";
+import { createNoIndexMetadata } from "../../../config/seo.config";
 
-export const metadata: Metadata = {
-  title: "TV Kiosk Display",
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
+export const metadata: Metadata = createNoIndexMetadata("TV Kiosk Display");
 
 export default function KioskLayout({
   children,

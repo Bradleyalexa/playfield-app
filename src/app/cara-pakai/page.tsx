@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Navbar } from "../../components/common/Navbar";
 import { StructuredData } from "../../components/common/StructuredData";
-import { seoConfig } from "../../config/seo.config";
+import { createPageMetadata } from "../../config/seo.config";
 import { generateHowToSchema, generateBreadcrumbSchema } from "../../lib/structured-data";
 import { CARA_PAKAI_STEPS } from "../../data/app-guide-data";
 import {
@@ -20,10 +20,12 @@ import {
   Share2,
 } from "lucide-react";
 
-export const metadata: Metadata = {
+export const metadata: Metadata = createPageMetadata({
   title: "Cara Pakai & Panduan Lengkap Host Mabar",
   description:
     "Pelajari cara mengoperasikan Playfield untuk mengatur rotasi lapangan mabar, copy-paste list WhatsApp, display TV GOR kiosk, live scoring, dan split bill otomatis.",
+  path: "/cara-pakai",
+  ogType: "article",
   keywords: [
     "cara pakai playfield",
     "panduan host mabar",
@@ -36,25 +38,11 @@ export const metadata: Metadata = {
     "matchmaking mabar",
     "format whatsapp mabar",
   ],
-  alternates: {
-    canonical: "/cara-pakai",
+  image: {
+    url: "/playfield_banner.png",
+    alt: "Panduan Host Mabar Playfield",
   },
-  openGraph: {
-    title: "Cara Pakai & Panduan Lengkap Host Mabar | Playfield",
-    description:
-      "Pelajari cara mengoperasikan Playfield untuk mengatur rotasi lapangan mabar, copy-paste list WhatsApp, display TV GOR kiosk, live scoring, dan split bill otomatis.",
-    url: "/cara-pakai",
-    type: "article",
-    images: [
-      {
-        url: "/playfield_banner.png",
-        width: 920,
-        height: 320,
-        alt: "Panduan Host Mabar Playfield",
-      },
-    ],
-  },
-};
+});
 
 const ICON_MAP: Record<string, React.ElementType> = {
   Sliders,
@@ -70,8 +58,8 @@ export default function CaraPakaiPage() {
     <div className="min-h-screen bg-[#faf8f2] text-black flex flex-col font-sans selection:bg-[#ccff00] selection:text-black">
       <StructuredData
         data={generateBreadcrumbSchema([
-          { name: "Beranda", url: `${seoConfig.siteUrl}/` },
-          { name: "Cara Pakai", url: `${seoConfig.siteUrl}/cara-pakai` },
+          { name: "Beranda", path: "/" },
+          { name: "Cara Pakai", path: "/cara-pakai" },
         ])}
       />
       <StructuredData data={generateHowToSchema(CARA_PAKAI_STEPS)} />

@@ -1,54 +1,67 @@
-import { seoConfig } from "../config/seo.config";
+import { seoConfig, toAbsoluteUrl } from "../config/seo.config";
 
-export function generateWebApplicationSchema() {
+const ORG_ID = `${seoConfig.siteUrl}/#organization`;
+const WEBSITE_ID = `${seoConfig.siteUrl}/#website`;
+const WEBAPP_ID = `${seoConfig.siteUrl}/#webapp`;
+
+export function generateRootGraphSchema() {
   return {
     "@context": "https://schema.org",
-    "@type": "WebApplication",
-    name: seoConfig.siteName,
-    url: seoConfig.siteUrl,
-    applicationCategory: "SportsApplication",
-    operatingSystem: "All (Web Browser)",
-    browserRequirements: "Requires JavaScript. Requires HTML5.",
-    description: seoConfig.description,
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "IDR",
-    },
-    featureList: [
-      "Smart WhatsApp list parser",
-      "Rotasi pertandingan ganda seimbang (Badminton, Padel, Tennis, Pickleball)",
-      "Mode TV GOR Kiosk full-screen display",
-      "Live spectator scoreboard & match status",
-      "Kalkulator split bill & tracker shuttlecock/bola",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": ORG_ID,
+        name: seoConfig.siteName,
+        url: seoConfig.siteUrl,
+        logo: {
+          "@type": "ImageObject",
+          url: toAbsoluteUrl(seoConfig.iconPath),
+          width: 512,
+          height: 512,
+        },
+        description: seoConfig.description,
+        sameAs: Object.values(seoConfig.social),
+      },
+      {
+        "@type": "WebSite",
+        "@id": WEBSITE_ID,
+        name: seoConfig.siteName,
+        url: seoConfig.siteUrl,
+        inLanguage: seoConfig.language,
+        description: seoConfig.description,
+        publisher: { "@id": ORG_ID },
+      },
+      {
+        "@type": "WebApplication",
+        "@id": WEBAPP_ID,
+        name: seoConfig.siteName,
+        url: seoConfig.siteUrl,
+        inLanguage: seoConfig.language,
+        applicationCategory: "SportsApplication",
+        operatingSystem: "All (Web Browser)",
+        browserRequirements: "Requires JavaScript. Requires HTML5.",
+        isAccessibleForFree: true,
+        description: seoConfig.description,
+        publisher: { "@id": ORG_ID },
+        offers: {
+          "@type": "Offer",
+          price: "0",
+          priceCurrency: "IDR",
+        },
+        featureList: [
+          "Smart WhatsApp list parser",
+          "Rotasi pertandingan ganda seimbang (Badminton, Tennis, Padel, Tenis Meja, Pickleball, Squash)",
+          "Mode TV GOR Kiosk full-screen display",
+          "Live spectator scoreboard & match status via QR code",
+          "Kalkulator split bill & tracker shuttlecock/bola",
+        ],
+        screenshot: toAbsoluteUrl(seoConfig.defaultOgImage.url),
+      },
     ],
-    screenshot: `${seoConfig.siteUrl}/playfield_banner.png`,
   };
 }
 
-export function generateOrganizationSchema() {
-  return {
-    "@context": "https://schema.org",
-    "@type": "Organization",
-    name: seoConfig.siteName,
-    url: seoConfig.siteUrl,
-    logo: `${seoConfig.siteUrl}/Playfield_icon.png`,
-    description: seoConfig.description,
-    sameAs: Object.values(seoConfig.social),
-  };
-}
-
-export function generateWebsiteSchema() {
-  return {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    name: seoConfig.siteName,
-    url: seoConfig.siteUrl,
-    description: seoConfig.description,
-  };
-}
-
-export function generateBreadcrumbSchema(items: Array<{ name: string; url: string }>) {
+export function generateBreadcrumbSchema(items: Array<{ name: string; path: string }>) {
   return {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -56,19 +69,23 @@ export function generateBreadcrumbSchema(items: Array<{ name: string; url: strin
       "@type": "ListItem",
       position: index + 1,
       name: item.name,
-      item: item.url,
+      item: toAbsoluteUrl(item.path),
     })),
   };
 }
 
 export function generateFAQSchema(
   faqs: Array<{ question: string; answer: string }>,
-  pageUrl: string = `${seoConfig.siteUrl}/faq`
+  pagePath: string = "/faq"
 ) {
+  const pageUrl = toAbsoluteUrl(pagePath);
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
     "@id": `${pageUrl}#faq`,
+    url: pageUrl,
+    inLanguage: seoConfig.language,
+    isPartOf: { "@id": WEBSITE_ID },
     mainEntity: faqs.map((faq) => ({
       "@type": "Question",
       name: faq.question,
@@ -82,12 +99,14 @@ export function generateFAQSchema(
 
 export function generateHowToSchema(
   steps: Array<{ step: number; title: string; description: string }>,
-  pageUrl: string = `${seoConfig.siteUrl}/cara-pakai`
+  pagePath: string = "/cara-pakai"
 ) {
+  const pageUrl = toAbsoluteUrl(pagePath);
   return {
     "@context": "https://schema.org",
     "@type": "HowTo",
     "@id": `${pageUrl}#howto`,
+    inLanguage: seoConfig.language,
     name: "Panduan Cara Mengatur Mabar Olahraga dengan Playfield",
     description:
       "Panduan langkah demi langkah menggunakan Playfield untuk rotasi lapangan, smart WhatsApp list parsing, display TV GOR, dan split bill otomatis.",
@@ -101,4 +120,3 @@ export function generateHowToSchema(
     })),
   };
 }
-
